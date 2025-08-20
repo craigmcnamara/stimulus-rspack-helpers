@@ -1,17 +1,21 @@
-# <img src="assets/logo.svg?sanitize=true" width="24" height="24" alt="Stimulus"> Stimulus Webpack Helpers
+# <img src="assets/logo.svg?sanitize=true" width="24" height="24" alt="Stimulus"> Stimulus Rspack Helpers
 
-## Using Stimulus Webpack Helpers
+## Using Stimulus Rspack Helpers
 
-Call webpack's [`require.context`](https://webpack.js.org/api/module-methods/#requirecontext) helper with the path to the folder containing your Stimulus controllers. Then, pass the resulting context to the `Application#load` method using the `definitionsFromContext` helper:
+Call Rspack's [`import.meta.webpackContext`](https://rspack.rs/api/runtime-api/module-variables#importmetawebpackcontext) helper with the path to the folder containing your Stimulus controllers. Then, pass the resulting context to the `Application#load` method using the `definitionsFromContext` helper:
 
 ```js
 // src/application.js
 import { Application } from "@hotwired/stimulus"
-import { definitionsFromContext } from "@hotwired/stimulus-webpack-helpers"
+import { definitionsFromContext } from "@hotwired/stimulus-rspack-helpers"
 
 const application = Application.start()
-const context = require.context("./controllers", true, /\.js$/)
-application.load(definitionsFromContext(context))
+const context = import.meta.webpackContext("./controllers", {
+  recursive: true,
+  regExp: /\.js$/,
+  mode: "lazy"
+})
+application.load(await definitionsFromContext(context))
 window.Stimulus = application
 ```
 
@@ -21,7 +25,7 @@ Looking for the docs? Once you've read through the Handbook, consult the [Stimul
 
 Have a question about Stimulus? Connect with other Stimulus developers on the [Hotwire Discourse](https://discuss.hotwired.dev/) community forum.
 
-Find a bug? Head over to our [issue tracker](https://github.com/hotwired/stimulus-webpack-helpers/issues) and we'll do our best to help. We love pull requests, too!
+Find a bug? Head over to our [issue tracker](https://github.com/hotwired/stimulus-rspack-helpers/issues) and we'll do our best to help. We love pull requests, too!
 
 We expect all Stimulus contributors to abide by the terms of our [Code of Conduct](CODE_OF_CONDUCT.md).
 

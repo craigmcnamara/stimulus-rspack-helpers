@@ -5,17 +5,18 @@ export interface ECMAScriptModule {
   default?: object
 }
 
-export function definitionsFromContext(context: any): Definition[] {
-  return context.keys()
-    .map((key: any) => definitionForModuleWithContextAndKey(context, key))
-    .filter((value: any) => value) as Definition[]
-}
-
-export function definitionForModuleWithContextAndKey(context: any, key: string): Definition | undefined {
-  const identifier = identifierForContextKey(key)
-  if (identifier) {
-    return definitionForModuleAndIdentifier(context(key), identifier)
-  }
+export async function definitionsFromContext(context: any): Promise<Definition[]> {
+  const keys = context.keys()
+  const definitions = await Promise.all(
+    keys.map(async (key: any) => {
+      const module = await context(key)
+      const identifier = identifierForContextKey(key)
+      if (identifier) {
+        return definitionForModuleAndIdentifier(module, identifier)
+      }
+    })
+  )
+  return definitions.filter(Boolean) as Definition[]
 }
 
 export function definitionForModuleAndIdentifier(module: ECMAScriptModule, identifier: string): Definition | undefined {
